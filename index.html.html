@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CaRdM</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Fraunces:wght@600;800&family=Figtree:wght@400;600&family=Pacifico&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e9edf2;--panel:#fff;--ink:#1c2430;--muted:#5d6b7c;--line:#cfd7e1;--accent:#2f5bea;--accent-ink:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12171f;--panel:#1c242f;--ink:#eef2f7;--muted:#98a6b8;--line:#33404f;--accent:#7b9bff;--accent-ink:#0f1623}}
+:root[data-theme="dark"]{--bg:#12171f;--panel:#1c242f;--ink:#eef2f7;--muted:#98a6b8;--line:#33404f;--accent:#7b9bff;--accent-ink:#0f1623}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif}
+.app{display:grid;grid-template-columns:minmax(300px,380px) 1fr;gap:28px;max-width:1040px;margin:0 auto;padding:24px 20px 48px}
+h1{font:800 1.9rem/1.1 Fraunces,Georgia,serif;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 18px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+fieldset{border:0;padding:0;margin:0 0 16px}
+legend,label.l{font-weight:600;font-size:.9rem;margin-bottom:6px;display:block;padding:0}
+input[type=text],textarea,select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px}
+textarea{resize:vertical;min-height:84px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 13px;font:inherit;font-size:.9rem;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.sw{width:42px;height:42px;border-radius:10px;border:2px solid var(--line);cursor:pointer;padding:0}
+.sw[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent)}
+.em{width:40px;height:40px;font-size:1.4rem;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer;padding:0}
+.em[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.stage{display:flex;flex-direction:column;align-items:center;gap:16px;position:sticky;top:16px;align-self:start}
+.tabs{display:flex;gap:8px}
+.card{width:min(100%,360px);aspect-ratio:5/7;border-radius:6px;box-shadow:0 18px 40px rgba(20,30,50,.28);padding:30px 26px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;position:relative;overflow:hidden;transition:background .25s}
+.card .big{font-size:4.2rem;line-height:1;margin-bottom:14px}
+.card .msg{font-size:2.1rem;line-height:1.15;overflow-wrap:anywhere;white-space:pre-wrap}
+.card .who{margin-top:18px;font-size:1.15rem;opacity:.85}
+.card.inside{background:#fff!important;color:#222!important}
+.card.inside .msg{font-size:1.45rem}
+.card.inside::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:rgba(0,0,0,.08)}
+.f-hand{font-family:Caveat,cursive;font-weight:700}
+.f-serif{font-family:Fraunces,Georgia,serif;font-weight:800}
+.f-script{font-family:Pacifico,cursive}
+.f-sans{font-family:Figtree,sans-serif;font-weight:600}
+.actions{display:flex;gap:10px}
+.btn{font:inherit;font-weight:600;border:0;border-radius:10px;padding:10px 18px;background:var(--accent);color:var(--accent-ink);cursor:pointer}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.hint{color:var(--muted);font-size:.85rem;margin:0;text-align:center;max-width:340px}
+.print-only{display:none}
+@media (max-width:760px){.app{grid-template-columns:1fr}.stage{position:static;order:-1}}
+@media print{
+ body{background:#fff}.app{display:block;padding:0}.panel,header,.tabs,.actions,.hint,#screenCard{display:none!important}
+ .stage{position:static}.print-only{display:flex;flex-direction:column;align-items:center;gap:24px}
+ .print-only .card{box-shadow:none;width:5in;page-break-after:always;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div class="app">
+ <div>
+  <header><h1>CaRdM</h1><p class="sub">Pick an occasion, write your message, print or share the card.</p></header>
+  <div class="panel">
+   <fieldset><legend>Occasion</legend><div class="row" id="occ"></div></fieldset>
+   <fieldset><legend>Look</legend><div class="row" id="themes" role="group" aria-label="Card color"></div></fieldset>
+   <fieldset><legend>Picture</legend><div class="row" id="emojis" role="group" aria-label="Picture"></div></fieldset>
+   <fieldset><legend>Lettering</legend><div class="row" id="fonts"></div></fieldset>
+   <fieldset><label class="l" for="front">Front</label><input type="text" id="front" maxlength="40"></fieldset>
+   <fieldset><label class="l" for="inner">Message inside</label><textarea id="inner" maxlength="400"></textarea></fieldset>
+   <fieldset><label class="l" for="to">To</label><input type="text" id="to" maxlength="30" placeholder="Name"><label class="l" for="from" style="margin-top:10px">From</label><input type="text" id="from" maxlength="30" placeholder="Your name"></fieldset>
+   <button class="btn alt" id="shuffle" type="button">Suggest a message</button>
+  </div>
+ </div>
+ <div class="stage">
+  <div class="tabs" role="group" aria-label="Card side"><button class="chip" id="tFront" aria-pressed="true">Front</button><button class="chip" id="tInside" aria-pressed="false">Inside</button></div>
+  <div class="card" id="screenCard" aria-live="polite"></div>
+  <div class="actions"><button class="btn" id="print" type="button">Print or save as PDF</button><button class="btn alt" id="copy" type="button">Copy message</button></div>
+  <p class="hint" id="hint">Printing uses Export → PDF on this page. Both sides are included.</p>
+  <div class="print-only" id="printArea"></div>
+ </div>
+</div>
+<script>
+const OCC={
+ Birthday:{e:['🎂','🎈','🎉','🎁'],f:'Happy birthday!',m:['Wishing you a day full of cake, laughter, and everything you love. Here’s to another great year!','Another year older, another year brighter. Enjoy every minute of today.','May your birthday be as wonderful as you are.']},
+ 'Thank you':{e:['🌻','💐','🙏','☕'],f:'Thank you',m:['I really appreciate everything you did. It meant more than I can say.','Thanks for being there when it counted. I’m grateful for you.','Your kindness made my week. Thank you, truly.']},
+ Congrats:{e:['🏆','🎓','🥂','⭐'],f:'Congratulations!',m:['You worked hard for this and it shows. So proud of you!','Big news, big celebration. You earned every bit of it.','What an achievement. Can’t wait to hear all about it.']},
+ Love:{e:['💌','❤️','🌹','🧡'],f:'Thinking of you',m:['You make ordinary days feel special. I’m so glad I have you.','Every day with you is my favorite. Happy to love you.','Just a little note to say: you matter to me, a lot.']},
+ 'Get well':{e:['🌷','☀️','🍵','🌈'],f:'Get well soon',m:['Sending warm wishes and quiet rest your way. Feel better soon.','Take all the time you need. We’re here when you’re ready.','Thinking of you and hoping each day brings a little more strength.']}
+};
+const THEMES=[
+ {n:'Ocean',bg:'linear-gradient(160deg,#1f6fd6,#1b3f8f)',c:'#fff'},
+ {n:'Sunset',bg:'linear-gradient(160deg,#ff9a5a,#e4467c)',c:'#fff'},
+ {n:'Meadow',bg:'linear-gradient(160deg,#9fd8a0,#3f9a6a)',c:'#10331f'},
+ {n:'Lilac',bg:'linear-gradient(160deg,#d9c8ff,#9a86e8)',c:'#241848'},
+ {n:'Lemon',bg:'repeating-linear-gradient(45deg,#ffe36e,#ffe36e 14px,#ffd447 14px,#ffd447 28px)',c:'#3a2c00'},
+ {n:'Night',bg:'radial-gradient(circle at 30% 20%,#33415f,#0f1424)',c:'#f3f0ff'}
+];
+const FONTS=[['Handwritten','f-hand'],['Classic','f-serif'],['Script','f-script'],['Clean','f-sans']];
+const S={other:{occ:false,theme:false,emoji:false,font:false},vals:{occ:'',theme:'',emoji:'',font:''},occ:'Birthday',theme:0,emoji:'🎂',font:'f-hand',side:'front',front:'Happy birthday!',inner:OCC.Birthday.m[0],to:'',from:''};
+const $=id=>document.getElementById(id);
+function chips(el,items,isActive,onPick,cls){el.innerHTML='';items.forEach((it,i)=>{const b=document.createElement('button');b.type='button';b.className=cls||'chip';b.setAttribute('aria-pressed',isActive(it,i));it.render?it.render(b):(b.textContent=it.label);b.onclick=()=>{onPick(it,i);draw()};el.appendChild(b)})}
+function esc(s){return s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
+function face(side){
+ const t=look(),cu=S.other.font&&S.vals.font.trim(),fc=cu?'':S.font,fs=cu?"font-family:'"+S.vals.font.replace(/[^\w \-]/g,'')+"',cursive;font-weight:700;":'';
+ if(side==='front')return `<div class="card ${fc}" style="${fs}background:${t.bg};color:${t.c}"><div class="big">${esc(S.emoji)}</div><div class="msg">${esc(S.front)||'&nbsp;'}</div></div>`;
+ const who=(S.to?`<div class="who f-hand">Dear ${esc(S.to)},</div>`:'');
+ const from=(S.from?`<div class="who f-hand">With love, ${esc(S.from)}</div>`:'');
+ return `<div class="card inside ${fc}" style="${fs}">${who}<div class="msg">${esc(S.inner)}</div>${from}</div>`;
+}
+const GEN={e:['✨','🎉','💌','🌟'],f:'',m:['']};
+const od=()=>S.other.occ?GEN:OCC[S.occ];
+function look(){
+ if(S.other.theme&&S.vals.theme.trim()){const v=S.vals.theme.trim();
+  if(window.CSS&&CSS.supports('color',v)){const q=document.createElement('span');q.style.color=v;document.body.appendChild(q);
+   const m=getComputedStyle(q).color.match(/[\d.]+/g).map(Number);q.remove();
+   return {bg:v,c:(0.299*m[0]+0.587*m[1]+0.114*m[2])>150?'#1c2430':'#fff'}}}
+ return THEMES[S.theme];
+}
+function otherRow(el,key,label,ph){
+ const b=document.createElement('button');b.type='button';b.className='chip';b.textContent='Other';b.setAttribute('aria-pressed',S.other[key]);
+ b.onclick=()=>{S.other[key]=!S.other[key];
+  if(key==='emoji')S.emoji=S.other.emoji?(S.vals.emoji||S.emoji):od().e[0];
+  if(key==='occ'){if(S.other.occ){S.front=S.vals.occ;if(!S.other.emoji)S.emoji=GEN.e[0]}else{const o=OCC[S.occ];S.front=o.f;if(!S.other.emoji)S.emoji=o.e[0]}sync()}
+  draw();if(S.other[key]){const i=el.querySelector('input');if(i)i.focus()}};
+ el.appendChild(b);
+ if(S.other[key]){const i=document.createElement('input');i.type='text';i.placeholder=ph;i.value=S.vals[key];
+  i.maxLength=key==='emoji'?8:30;i.setAttribute('aria-label',label);i.style.flexBasis='100%';
+  i.oninput=()=>{S.vals[key]=i.value;if(key==='emoji')S.emoji=i.value||'✨';if(key==='occ'){S.front=i.value;$('front').value=i.value}card()};
+  el.appendChild(i)}
+}
+function card(){
+ $('screenCard').outerHTML=face(S.side).replace('class="card','id="screenCard" class="card');
+ $('printArea').innerHTML=face('front')+face('inside');
+ $('tFront').setAttribute('aria-pressed',S.side==='front');$('tInside').setAttribute('aria-pressed',S.side==='inside');
+}
+function draw(){
+ chips($('occ'),Object.keys(OCC).map(k=>({label:k,k})),it=>!S.other.occ&&it.k===S.occ,it=>{S.other.occ=false;S.occ=it.k;const o=OCC[it.k];if(!S.other.emoji)S.emoji=o.e[0];S.front=o.f;S.inner=o.m[0];sync()});
+ otherRow($('occ'),'occ','Your occasion','Type your occasion, e.g. Retirement');
+ chips($('themes'),THEMES.map(t=>({t,render:q=>{q.style.background=t.bg;q.setAttribute('aria-label',t.n);q.title=t.n}})),(it,i)=>!S.other.theme&&i===S.theme,(it,i)=>{S.other.theme=false;S.theme=i},'sw');
+ otherRow($('themes'),'theme','Your color','Color name or hex, e.g. teal or #ff8800');
+ chips($('emojis'),od().e.map(e=>({e,render:q=>{q.textContent=e}})),it=>!S.other.emoji&&it.e===S.emoji,it=>{S.other.emoji=false;S.emoji=it.e},'em');
+ otherRow($('emojis'),'emoji','Your picture','Type or paste any emoji');
+ chips($('fonts'),FONTS.map(f=>({label:f[0],c:f[1]})),it=>!S.other.font&&it.c===S.font,it=>{S.other.font=false;S.font=it.c});
+ otherRow($('fonts'),'font','Your font','Font name on your device, e.g. Georgia');
+ card();
+}
+function sync(){$('front').value=S.front;$('inner').value=S.inner}
+$('front').oninput=e=>{S.front=e.target.value;draw()};
+$('inner').oninput=e=>{S.inner=e.target.value;S.side='inside';draw()};
+$('to').oninput=e=>{S.to=e.target.value;draw()};
+$('from').oninput=e=>{S.from=e.target.value;draw()};
+$('tFront').onclick=()=>{S.side='front';draw()};
+$('tInside').onclick=()=>{S.side='inside';draw()};
+$('shuffle').onclick=()=>{const m=S.other.occ?Object.values(OCC).flatMap(o=>o.m):OCC[S.occ].m;let n;do{n=m[Math.floor(Math.random()*m.length)]}while(n===S.inner&&m.length>1);S.inner=n;S.side='inside';sync();draw()};
+$('print').onclick=()=>{try{window.print()}catch(e){}$('hint').textContent='If nothing opened, use the artifact’s Export → PDF.'};
+$('copy').onclick=async()=>{const t=(S.to?`Dear ${S.to},\n\n`:'')+S.inner+(S.from?`\n\nWith love, ${S.from}`:'');try{await navigator.clipboard.writeText(t);$('hint').textContent='Message copied.'}catch(e){$('hint').textContent='Copy didn’t work here. Select the text in the box and copy it.'}};
+sync();draw();
+</script>
+</body>
+</html>
